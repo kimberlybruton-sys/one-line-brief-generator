@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Line Brief Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#ffffff; --ink:#1d1b18; --muted:#6b665d; --line:#e6e1d6;
+    --accent:#c2522d; --accent-soft:#f6e3db; --good:#2f7a4f; --warn:#a86a12; --star:#d9a417;
+    --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16150f; --card:#201f19; --ink:#f1ede4; --muted:#a59f92; --line:#353228;
+      --accent:#e87652; --accent-soft:#3a2219; --good:#6bc28f; --warn:#e0a84a; --star:#f2c440;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin:0;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:2px 0 0;font-size:14px}
+  .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+  .tab{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .progress > div{height:100%;background:var(--accent);transition:width .3s}
+  .step-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:6px}
+  .q{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.25;margin:4px 0 6px}
+  .help{color:var(--muted);margin:0 0 16px;font-size:14px}
+  textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}
+  textarea{min-height:110px}
+  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .examples{margin-top:12px;font-size:13px;color:var(--muted)}
+  .examples button{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 9px;margin:4px 6px 0 0;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  .examples button:hover{border-color:var(--accent);color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 13px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+  .chip small{display:block;color:var(--muted);font-size:12px}
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+  .req{color:var(--accent);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .opt{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .err{color:var(--accent);font-size:13px;margin-top:8px;min-height:1em}
+  .review dl{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;margin:0}
+  .review dt{color:var(--muted);font-size:13px}
+  .review dd{margin:0;white-space:pre-wrap}
+  .review dd.empty{color:var(--muted);font-style:italic}
+  .review a{color:var(--accent);cursor:pointer;font-size:12px;margin-left:6px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+  .toolbar .spacer{flex:1}
+  .refine{display:flex;gap:8px;margin-bottom:16px}
+  .refine input{flex:1}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .brief{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px}
+  .brief .num{font-family:Fraunces,Georgia,serif;color:var(--accent);font-size:18px;min-width:22px}
+  .brief .body{flex:1}
+  .brief .text{font-size:16px;line-height:1.45}
+  .brief .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;align-items:center}
+  .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+  .tag.wc-ok{color:var(--good)} .tag.wc-over{color:var(--warn)}
+  .actions{display:flex;gap:2px}
+  .icon{border:0;background:transparent;color:var(--muted);font-size:17px;width:32px;height:32px;border-radius:8px;cursor:pointer}
+  .icon:hover{background:var(--bg);color:var(--ink)}
+  .icon.on{color:var(--star)}
+  .status{color:var(--muted);text-align:center;padding:30px 10px}
+  .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 12px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .fav-group h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 8px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .hidden{display:none!important}
+  @media (max-width:560px){ .review dl{grid-template-columns:1fr} .review dt{margin-top:6px} .q{font-size:20px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>One-Line Brief Generator</h1>
+      <p class="sub">Answer a short interview → get 10 one-line project briefs.</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-make" aria-selected="true">Generate</button>
+      <button class="tab" role="tab" id="tab-favs" aria-selected="false">Favorites <span id="fav-count"></span></button>
+    </div>
+  </header>
+
+  <!-- INTERVIEW -->
+  <section id="view-interview" class="card">
+    <div class="step-meta"><span id="step-label"></span><span id="step-kind"></span></div>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <div id="step"></div>
+    <div class="err" id="step-err"></div>
+    <div class="nav">
+      <button class="btn ghost" id="btn-back">← Back</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="btn-skip">Skip</button>
+        <button class="btn primary" id="btn-next">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="hidden">
+    <div class="toolbar">
+      <button class="btn" id="btn-edit">← Edit answers</button>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-copy-all">Copy all</button>
+      <button class="btn primary" id="btn-regen">↻ 10 fresh briefs</button>
+    </div>
+    <form class="refine" id="refine-form">
+      <input type="text" id="refine-input" placeholder="Refine: e.g. “lean harder on speed” or “mention HIPAA”">
+      <button class="btn" type="submit">Refine</button>
+    </form>
+    <div id="results"></div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section id="view-favs" class="hidden">
+    <div class="toolbar">
+      <span class="sub" id="fav-store-note"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-copy-favs">Copy all favorites</button>
+    </div>
+    <div id="favs"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Interview definition ---------- */
+const STEPS = [
+  { key:"title", kind:"text", required:false,
+    q:"What's the working name of the project?",
+    help:"Optional. A short, descriptive title helps keep your favorites organized.",
+    examples:["ClinicBook","Audit-Trail File Portal","Volunteer Shift Swap"] },
+  { key:"problem", kind:"textarea", required:true,
+    q:"What problem are you solving?",
+    help:"Describe the pain in plain language. What's slow, confusing, risky or missing today?",
+    examples:["Receptionists spend hours on the phone booking appointments.","Accountants can't tell which client file version is current in long email threads."] },
+  { key:"users", kind:"textarea", required:true,
+    q:"Who is it for?",
+    help:"Be specific about the person who will actually use it — role, setting, size of organization.",
+    examples:["Front-desk staff at small independent clinics","Accountants at firms with 5–50 clients"] },
+  { key:"solution", kind:"textarea", required:true,
+    q:"What does the product do for them?",
+    help:"The core solution in one or two sentences. Focus on the outcome for the user, not how it's built.",
+    examples:["Lets patients book themselves online so staff confirm in under a minute.","Secure per-client upload portal with review and an audit trail."] },
+  { key:"platform", kind:"chips", multi:true, required:false,
+    q:"Which platform(s)?",
+    help:"Pick any that apply, and add detail below if needed.",
+    options:["Web app","iOS","Android","Desktop","Browser extension","API / service","Chatbot / AI agent","Internal tool"] },
+  { key:"features", kind:"textarea", required:false,
+    q:"What are the 3–5 must-have features for Phase 1?",
+    help:"Write them as user actions: “Client signs in”, “Staff reviews upload”…",
+    examples:["Online booking, SMS reminders, staff calendar view, cancellations"] },
+  { key:"outOfScope", kind:"textarea", required:false,
+    q:"What's out of scope for Phase 1?",
+    help:"Naming exclusions keeps the briefs focused.",
+    examples:["Payments, insurance billing, telehealth"] },
+  { key:"constraints", kind:"textarea", required:false,
+    q:"Any constraints?",
+    help:"Deadline, budget range, required integrations, compliance (HIPAA, GDPR…), team size.",
+    examples:["3 months, $10k–$15k, must integrate with Google Calendar, HIPAA"] },
+  { key:"metrics", kind:"textarea", required:false,
+    q:"How will you know it worked?",
+    help:"One or two measurable outcomes.",
+    examples:["Booking time under 60 seconds; 50% fewer booking phone calls in 3 months"] },
+  { key:"tone", kind:"chips", multi:true, required:false,
+    q:"What tone or angle should the briefs take?",
+    help:"Pick one or more. Mixing angles gives you more variety across the 10.",
+    options:["Plain & clear","Developer-facing","Investor-facing","Customer-facing","Bold / punchy","Formal","Playful"] },
+  { key:"length", kind:"chips", multi:false, required:false,
+    q:"How long should each one-liner be?",
+    help:"Best practice is under 20 words.",
+    options:[
+      {v:"short",  label:"Short",  hint:"8–12 words"},
+      {v:"standard",label:"Standard",hint:"13–20 words"},
+      {v:"long",   label:"Longer", hint:"21–30 words"},
+      {v:"mix",    label:"Mix",    hint:"a spread"} ] },
+];
+const LENGTH_RULES = {
+  short:   {min:8,  max:12, text:"8–12 words each"},
+  standard:{min:13, max:20, text:"13–20 words each"},
+  long:    {min:21, max:30, text:"21–30 words each"},
+  mix:     {min:8,  max:30, text:"a spread: about 3 short (8–12), 4 standard (13–20), 3 longer (21–30)"},
+};
+const LABELS = {title:"Project", problem:"Problem", users:"Users", solution:"Solution", platform:"Platform",
+  features:"Phase 1 features", outOfScope:"Out of scope", constraints:"Constraints", metrics:"Success metrics",
+  tone:"Tone / angle", length:"Length"};
+
+/* ---------- State ---------- */
+const DRAFT_KEY = "olbg-draft-v1";
+let answers = loadDraft() || {platform:[], platformNote:"", tone:[], length:"standard"};
+let stepIdx = 0;            // STEPS.length === review step
+let current = [];           // current list of 10 {brief, angle}
+let history = [];           // every brief generated this session (to avoid repeats)
+let favorites = [];         // {id, brief, angle, project, createdAt}
+let busy = false;
+
+function loadDraft(){ try{ return JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){ return null; } }
+function saveDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(answers)); }catch(e){} }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wordCount = s => (s.trim().match(/\S+/g) || []).length;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copy(text){ try{ await navigator.clipboard.writeText(text); toast("Copied"); }catch(e){ toast("Copy was blocked — select and copy manually"); } }
+
+/* ---------- Interview rendering ---------- */
+function renderStep(){
+  const total = STEPS.length + 1;
+  $("#progress-bar").style.width = ((stepIdx) / (total-1) * 100) + "%";
+  $("#step-err").textContent = "";
+  $("#btn-back").style.visibility = stepIdx === 0 ? "hidden" : "visible";
+
+  if (stepIdx === STEPS.length) return renderReview();
+
+  const s = STEPS[stepIdx];
+  $("#step-label").textContent = `Question ${stepIdx+1} of ${STEPS.length}`;
+  $("#step-kind").innerHTML = s.required ? '<span class="req">Required</span>' : '<span class="opt">Optional</span>';
+  $("#btn-skip").classList.toggle("hidden", s.required);
+  $("#btn-next").textContent = "Next →";
+
+  let html = `<h2 class="q">${esc(s.q)}</h2><p class="help">${esc(s.help)}</p>`;
+  if (s.kind === "text") {
+    html += `<input type="text" id="field" value="${esc(answers[s.key]||"")}">`;
+  } else if (s.kind === "textarea") {
+    html += `<textarea id="field">${esc(answers[s.key]||"")}</textarea>`;
+  } else if (s.kind === "chips") {
+    html += `<div class="chips">` + s.options.map(o => {
+      const v = typeof o === "string" ? o : o.v;
+      const lab = typeof o === "string" ? o : o.label;
+      const hint = typeof o === "string" ? "" : `<small>${esc(o.hint)}</small>`;
+      const on = s.multi ? (answers[s.key]||[]).includes(v) : answers[s.key] === v;
+      return `<button class="chip" data-v="${esc(v)}" aria-pressed="${on}">${esc(lab)}${hint}</button>`;
+    }).join("") + `</div>`;
+    if (s.key === "platform") html += `<input type="text" id="field-note" placeholder="Anything else? e.g. “mobile-first web, works offline”" value="${esc(answers.platformNote||"")}">`;
+    if (s.key === "tone") html += `<input type="text" id="field-note" placeholder="Or describe your own angle…" value="${esc(answers.toneNote||"")}">`;
+  }
+  if (s.examples) html += `<div class="examples">Examples (click to use): ` + s.examples.map(e=>`<button data-ex="${esc(e)}">${esc(e)}</button>`).join("") + `</div>`;
+  $("#step").innerHTML = html;
+
+  const f = $("#field"); if (f) { f.focus(); f.addEventListener("keydown", e => { if (e.key==="Enter" && (s.kind==="text" || e.metaKey || e.ctrlKey)) { e.preventDefault(); next(); } }); }
+  $("#step").querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { $("#field").value = b.dataset.ex; $("#field").focus(); });
+  $("#step").querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (s.multi) {
+      const arr = new Set(answers[s.key]||[]); arr.has(v) ? arr.delete(v) : arr.add(v);
+      answers[s.key] = [...arr]; b.setAttribute("aria-pressed", arr.has(v));
+    } else {
+      answers[s.key] = v;
+      $("#step").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.v===v));
+    }
+    saveDraft();
+  });
+}
+
+function captureStep(){
+  if (stepIdx >= STEPS.length) return true;
+  const s = STEPS[stepIdx];
+  const f = $("#field"), note = $("#field-note");
+  if (f) answers[s.key] = f.value.trim();
+  if (note && s.key==="platform") answers.platformNote = note.value.trim();
+  if (note && s.key==="tone") answers.toneNote = note.value.trim();
+  saveDraft();
+  if (s.required && !answers[s.key]) { $("#step-err").textContent = "This one's needed to write a good brief."; return false; }
+  return true;
+}
+
+function fmt(key){
+  const v = answers[key];
+  if (key==="platform") return [...(v||[]), answers.platformNote].filter(Boolean).join(", ");
+  if (key==="tone") return [...(v||[]), answers.toneNote].filter(Boolean).join(", ");
+  if (key==="length") { const o = STEPS.find(s=>s.key==="length").options.find(o=>o.v===v); return o ? `${o.label} (${o.hint})` : ""; }
+  return v || "";
+}
+
+function renderReview(){
+  $("#step-label").textContent = "Review";
+  $("#step-kind").textContent = "";
+  $("#btn-skip").classList.add("hidden");
+  $("#btn-next").textContent = "✨ Generate 10 briefs";
+  const rows = STEPS.map((s,i) => {
+    const v = fmt(s.key);
+    return `<dt>${LABELS[s.key]} <a data-go="${i}">edit</a></dt><dd class="${v?"":"empty"}">${v?esc(v):"— skipped —"}</dd>`;
+  }).join("");
+  $("#step").innerHTML = `<h2 class="q">Looks good?</h2><p class="help">Check your answers, then generate.</p><div class="review"><dl>${rows}</dl></div>`;
+  $("#step").querySelectorAll("[data-go]").forEach(a => a.onclick = () => { stepIdx = +a.dataset.go; renderStep(); });
+}
+
+function next(){
+  if (!captureStep()) return;
+  if (stepIdx === STEPS.length) return generate("fresh");
+  stepIdx++; renderStep();
+}
+$("#btn-next").onclick = next;
+$("#btn-back").onclick = () => { captureStep(); if (stepIdx>0) stepIdx--; renderStep(); };
+$("#btn-skip").onclick = () => { const s=STEPS[stepIdx]; if (s.kind!=="chips") answers[s.key]=""; saveDraft(); stepIdx++; renderStep(); };
+
+/* ---------- Generation via Claude (sample capability) ---------- */
+let samplePromise = null;
+function getSample(){ if (!samplePromise) samplePromise = (window.claude && claude.use) ? claude.use("sample") : Promise.resolve(null); return samplePromise; }
+
+function projectSummary(){
+  return STEPS.map(s => { const v = fmt(s.key); return v ? `- ${LABELS[s.key]}: ${v}` : null; }).filter(Boolean).join("\n");
+}
+
+function buildPrompt(mode, extra){
+  const len = LENGTH_RULES[answers.length] || LENGTH_RULES.standard;
+  const avoid = history.slice(-60).map(b => `- ${b}`).join("\n");
+  let task = "Write 10 distinct one-line software project briefs for the project below.";
+  if (mode==="more") task = `Write 10 new one-line briefs that are variations on this favorite, keeping what makes it work but exploring different wording, emphasis and angles:\n"${extra}"`;
+  if (mode==="refine") task = `Write 10 new one-line briefs for the project below, applying this direction from the project creator: "${extra}"`;
+  return `You are an expert product strategist who writes one-line software pitch briefs.
+
+STANDARD: A one-line brief is a single clear sentence that answers (1) what problem is being solved, (2) who it is for, and (3) what the core solution does for them. It is the hook for a fuller one-page brief, not a spec.
+
+RULES
+- Every brief must make the user, the problem and the solution clear.
+- Plain language; no technical jargon unless the audience is developers. Say what it does for the user, not how it's built.
+- Length: ${len.text}. Count words carefully.
+- Use the platform where it adds clarity (e.g. "A mobile app…", "A web portal…").
+- Weave in a constraint, feature or success metric only when it sharpens the hook (e.g. "in under a minute").
+- Tone / angle: ${fmt("tone") || "plain & clear"}. If several are given, spread them across the 10.
+- The 10 must be genuinely different from each other: vary the opening, the benefit emphasized, and the framing. No near-duplicates.
+- Do NOT repeat or lightly reword any of these earlier briefs:
+${avoid || "- (none yet)"}
+
+PROJECT
+${projectSummary()}
+
+TASK
+${task}
+
+Return ONLY JSON: an array of exactly 10 objects, each {"brief": string, "angle": string} where "angle" is a 1–3 word label for its emphasis (e.g. "Speed", "Investor", "Compliance").`;
+}
+
+async function generate(mode="fresh", extra=""){
+  if (busy) return;
+  showView("results");
+  const sample = await getSample();
+  if (!sample) {
+    $("#results").innerHTML = `<div class="card status">Generating needs Claude, which isn't available in this view. Open this page on claude.ai while signed in.</div>`;
+    return;
+  }
+  busy = true; setBusyUI(true);
+  const label = mode==="more" ? "Riffing on your favorite…" : mode==="refine" ? "Refining…" : "Writing 10 briefs…";
+  $("#results").innerHTML = `<div class="card status"><div class="spinner"></div>${label}</div>`;
+  try {
+    let out = await sample.json(buildPrompt(mode, extra), { modelTier:"default", cache:false });
+    if (out && !Array.isArray(out) && Array.isArray(out.briefs)) out = out.briefs;
+    if (!Array.isArray(out)) throw {message:"Unexpected response format."};
+    current = out.filter(o => o && o.brief).slice(0,10).map(o => ({brief:String(o.brief).trim(), angle:String(o.angle||"").trim()}));
+    history.push(...current.map(c=>c.brief));
+    renderResults();
+  } catch (e) {
+    let msg = "Something went wrong generating briefs. Try again.";
+    if (e && e.code==="not_granted") msg = "Claude access wasn't granted for this page, so it can't generate briefs.";
+    else if (e && e.code==="rate_limited") msg = "You've hit a rate limit. Give it a minute, then try again.";
+    $("#results").innerHTML = `<div class="card status">${esc(msg)}<div style="margin-top:12px"><button class="btn primary" id="retry">Try again</button></div></div>`;
+    $("#retry").onclick = () => generate(mode, extra);
+  } finally { busy = false; setBusyUI(false); }
+}
+function setBusyUI(on){ ["#btn-regen","#btn-copy-all","#btn-edit"].forEach(s=>$(s).disabled=on); $("#refine-form button").disabled=on; }
+
+/* ---------- Results ---------- */
+function lengthTag(n){
+  const r = LENGTH_RULES[answers.length] || LENGTH_RULES.standard;
+  const ok = n >= r.min && n <= r.max;
+  return `<span class="tag ${ok?"wc-ok":"wc-over"}" title="${ok?"Within target length":"Outside target length"}">${n} words</span>`;
+}
+function isFav(brief){ return favorites.some(f => f.brief === brief); }
+
+function renderResults(){
+  if (!current.length) { $("#results").innerHTML = `<div class="card status">No briefs yet.</div>`; return; }
+  $("#results").innerHTML = `<div class="list">` + current.map((c,i) => `
+    <div class="brief">
+      <div class="num">${i+1}</div>
+      <div class="body">
+        <div class="text">${esc(c.brief)}</div>
+        <div class="meta">${c.angle?`<span class="tag">${esc(c.angle)}</span>`:""}${lengthTag(wordCount(c.brief))}</div>
+      </div>
+      <div class="actions">
+        <button class="icon ${isFav(c.brief)?"on":""}" data-fav="${i}" title="Save to favorites">${isFav(c.brief)?"★":"☆"}</button>
+        <button class="icon" data-copy="${i}" title="Copy">⧉</button>
+        <button class="icon" data-more="${i}" title="10 more like this">↻</button>
+      </div>
+    </div>`).join("") + `</div><p class="note">★ save · ⧉ copy · ↻ ten more like this one</p>`;
+  $("#results").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(current[+b.dataset.copy].brief));
+  $("#results").querySelectorAll("[data-fav]").forEach(b => b.onclick = () => toggleFav(current[+b.dataset.fav]));
+  $("#results").querySelectorAll("[data-more]").forEach(b => b.onclick = () => generate("more", current[+b.dataset.more].brief));
+}
+
+$("#btn-regen").onclick = () => generate("fresh");
+$("#btn-edit").onclick = () => { showView("interview"); stepIdx = STEPS.length; renderStep(); };
+$("#btn-copy-all").onclick = () => copy(current.map((c,i)=>`${i+1}. ${c.brief}`).join("\n"));
+$("#refine-form").addEventListener("submit", e => { e.preventDefault(); const v=$("#refine-input").value.trim(); if (!v) return; generate("refine", v); });
+
+/* ---------- Favorites (db per-user, localStorage fallback) ---------- */
+const FAV_LS = "olbg-favs-v1";
+let favStore = null; // {kind:"db", col} | {kind:"local"}
+
+async function initFavorites(){
+  favorites = (()=>{ try{ return JSON.parse(localStorage.getItem(FAV_LS))||[]; }catch(e){ return []; } })();
+  favStore = {kind:"local"};
+  renderFavs();
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) return renderFavs();
+    const col = db.collection("data/users/" + uid);
+    favStore = {kind:"db", col};
+    const timer = setTimeout(()=>{ $("#fav-store-note").textContent = "Couldn't reach saved favorites yet — showing this browser's copy."; }, 10000);
+    col.where("kind","==","fav").onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      favorites = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      renderFavs(); if (current.length) renderResults();
+    }, () => { clearTimeout(timer); favStore = {kind:"local"}; renderFavs(); });
+  } catch(e) { renderFavs(); }
+}
+function saveLocalFavs(){ try{ localStorage.setItem(FAV_LS, JSON.stringify(favorites)); }catch(e){} }
+
+async function toggleFav(item){
+  const existing = favorites.find(f => f.brief === item.brief);
+  if (favStore.kind === "db") {
+    try {
+      if (existing) await favStore.col.doc(existing.id).delete();
+      else await favStore.col.add({kind:"fav", brief:item.brief, angle:item.angle||"", project:answers.title||"Untitled project", createdAt:Date.now()});
+      toast(existing ? "Removed from favorites" : "Saved to favorites");
+    } catch(e) { toast(e && e.code==="quota_exceeded" ? "Favorites are full — remove some first" : "Couldn't save — try again"); }
+  } else {
+    if (existing) favorites = favorites.filter(f => f !== existing);
+    else favorites.unshift({id:"l"+Date.now(), brief:item.brief, angle:item.angle||"", project:answers.title||"Untitled project", createdAt:Date.now()});
+    saveLocalFavs(); renderFavs(); if (current.length) renderResults();
+    toast(existing ? "Removed from favorites" : "Saved to favorites");
+  }
+}
+
+function renderFavs(){
+  $("#fav-count").textContent = favorites.length ? `(${favorites.length})` : "";
+  if (!$("#fav-store-note").textContent.startsWith("Couldn't"))
+    $("#fav-store-note").textContent = favStore && favStore.kind==="db" ? "Saved to your account — private to you." : "Saved in this browser.";
+  if (!favorites.length) { $("#favs").innerHTML = `<div class="card status">No favorites yet. Tap ☆ on any brief to save it here.</div>`; return; }
+  const groups = {};
+  favorites.forEach(f => (groups[f.project||"Untitled project"] ||= []).push(f));
+  $("#favs").innerHTML = Object.entries(groups).map(([proj, items]) => `
+    <div class="fav-group"><h3>${esc(proj)}</h3><div class="list">${items.map(f => `
+      <div class="brief">
+        <div class="body"><div class="text">${esc(f.brief)}</div>
+          <div class="meta">${f.angle?`<span class="tag">${esc(f.angle)}</span>`:""}<span class="tag">${wordCount(f.brief)} words</span></div></div>
+        <div class="actions">
+          <button class="icon" data-fcopy="${esc(f.id)}" title="Copy">⧉</button>
+          <button class="icon on" data-funfav="${esc(f.id)}" title="Remove">★</button>
+        </div>
+      </div>`).join("")}</div></div>`).join("");
+  $("#favs").querySelectorAll("[data-fcopy]").forEach(b => b.onclick = () => copy(favorites.find(f=>f.id===b.dataset.fcopy).brief));
+  $("#favs").querySelectorAll("[data-funfav]").forEach(b => b.onclick = () => toggleFav(favorites.find(f=>f.id===b.dataset.funfav)));
+}
+$("#btn-copy-favs").onclick = () => copy(favorites.map(f=>`${f.brief}  [${f.project}]`).join("\n"));
+
+/* ---------- Views ---------- */
+let lastWork = "interview";
+function showView(v){
+  if (v !== "favs") lastWork = v;
+  $("#view-interview").classList.toggle("hidden", v!=="interview");
+  $("#view-results").classList.toggle("hidden", v!=="results");
+  $("#view-favs").classList.toggle("hidden", v!=="favs");
+  $("#tab-make").setAttribute("aria-selected", v!=="favs");
+  $("#tab-favs").setAttribute("aria-selected", v==="favs");
+}
+$("#tab-make").onclick = () => showView(lastWork);
+$("#tab-favs").onclick = () => showView("favs");
+
+/* ---------- Start ---------- */
+renderStep();
+initFavorites();
+</script>
+</body>
+</html>
