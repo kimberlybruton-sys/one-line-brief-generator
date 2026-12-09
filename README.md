@@ -1,7 +1,7 @@
 # One-Line Brief Generator
 
 - **Project ID: p-145**
-- **Live Demo:** https://kimberlybruton-sys.github.io/one-line-brief-generator/
+- **Live Demo:** https://kimberlyinbloom.si/one-line-brief-generator/
 - **Visibility:** Public static web app (Bring Your Own Key — hosted on GitHub Pages)
 - **Stack:** Single-file HTML, CSS, and JavaScript + direct browser REST calls to your chosen AI provider
 
