@@ -3,19 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>One-Line Brief Generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f7f5f0; --card:#ffffff; --ink:#1d1b18; --muted:#6b665d; --line:#e6e1d6;
-    --accent:#c2522d; --accent-soft:#f6e3db; --good:#2f7a4f; --warn:#a86a12; --star:#d9a417;
-    --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+    --bg:#f1f6f6; --card:#ffffff; --ink:#122123; --muted:#52686b; --line:#d6e4e5;
+    --accent:#0b757a; --accent-ink:#ffffff; --accent-soft:#d9f0f0; --good:#1f7a53; --warn:#b36b0e; --star:#d49b12;
+    --radius:14px; --shadow:0 1px 2px rgba(10,36,38,.05),0 6px 20px rgba(10,36,38,.06);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#16150f; --card:#201f19; --ink:#f1ede4; --muted:#a59f92; --line:#353228;
-      --accent:#e87652; --accent-soft:#3a2219; --good:#6bc28f; --warn:#e0a84a; --star:#f2c440;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);}
+    :root{ --bg:#0f1718; --card:#162224; --ink:#eaf3f3; --muted:#93aeb0; --line:#283b3e;
+      --accent:#26bfc4; --accent-ink:#061a1b; --accent-soft:#13393c; --good:#52cc8a; --warn:#e5ac47; --star:#f2c440;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.28);}
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
@@ -26,15 +29,20 @@
   .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
   .tab{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
   .tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+  .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .key-btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 14px;font-size:14px}
+  .key-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block;flex-shrink:0}
+  .key-btn.has-key .key-dot{background:var(--good)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
   .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
   .progress > div{height:100%;background:var(--accent);transition:width .3s}
   .step-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:6px}
   .q{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.25;margin:4px 0 6px}
   .help{color:var(--muted);margin:0 0 16px;font-size:14px}
-  textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}
+  textarea,input[type=text],input[type=password],input[type=url],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}
+  select{cursor:pointer}
   textarea{min-height:110px}
-  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
   .examples{margin-top:12px;font-size:13px;color:var(--muted)}
   .examples button{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 9px;margin:4px 6px 0 0;font:inherit;font-size:13px;cursor:pointer;text-align:left}
   .examples button:hover{border-color:var(--accent);color:var(--ink)}
@@ -45,7 +53,7 @@
   .nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
   .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer}
   .btn:hover{border-color:var(--muted)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   .btn.primary:hover{filter:brightness(1.05)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
@@ -75,6 +83,30 @@
   .icon:hover{background:var(--bg);color:var(--ink)}
   .icon.on{color:var(--star)}
   .status{color:var(--muted);text-align:center;padding:30px 10px}
+  .status-title{margin:0 0 6px;color:var(--ink);font-weight:600;font-size:16px}
+  .status-sub{margin:0;font-size:14px;color:var(--muted)}
+  .status-actions{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 16px 48px rgba(0,0,0,.22);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:24px}
+  .modal h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0 0 6px}
+  .modal p{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .modal a{color:var(--accent)}
+  .field-group{margin-bottom:12px}
+  .field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:500;margin-bottom:5px;color:var(--ink)}
+  .field-label a,.field-label span{font-weight:400;font-size:12px}
+  .field-hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .key-input-row{display:flex;gap:8px;align-items:center}
+  .key-input-row input{flex:1}
+  .key-mask{-webkit-text-security:disc}
+  .key-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:12px}
+  .key-status.saved{color:var(--good)}
+  .model-row{display:flex;gap:8px;align-items:center}
+  .model-row input{flex:1}
+  .model-status{font-size:12px;color:var(--muted);margin-top:4px;min-height:1em}
+  .modal-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .modal-actions .right{display:flex;gap:8px;margin-left:auto}
+  .btn.danger{color:var(--accent);border-color:var(--line)}
+  .btn.danger:hover{border-color:var(--accent)}
   .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 12px;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
@@ -90,11 +122,17 @@
   <header>
     <div>
       <h1>One-Line Brief Generator</h1>
-      <p class="sub">Answer a short interview → get 10 one-line project briefs.</p>
+      <p class="sub">Beat writer's block — get 10 single-sentence descriptors for a technical brief header or title field (not full summaries or specs).</p>
     </div>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-make" aria-selected="true">Generate</button>
-      <button class="tab" role="tab" id="tab-favs" aria-selected="false">Favorites <span id="fav-count"></span></button>
+    <div class="header-actions">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-make" aria-selected="true">Generate</button>
+        <button class="tab" role="tab" id="tab-favs" aria-selected="false">Favorites <span id="fav-count"></span></button>
+      </div>
+      <button class="btn key-btn" id="btn-api-key" type="button" title="Enter your AI provider API key for this tab session">
+        <span class="key-dot" aria-hidden="true"></span>
+        <span id="api-key-label">API Key</span>
+      </button>
     </div>
   </header>
 
@@ -122,7 +160,7 @@
       <button class="btn primary" id="btn-regen">↻ 10 fresh briefs</button>
     </div>
     <form class="refine" id="refine-form">
-      <input type="text" id="refine-input" placeholder="Refine: e.g. “lean harder on speed” or “mention HIPAA”">
+      <input type="text" id="refine-input" placeholder="Refine these one-liners: e.g. “lean harder on speed” or “mention HIPAA”">
       <button class="btn" type="submit">Refine</button>
     </form>
     <div id="results"></div>
@@ -138,9 +176,68 @@
     <div id="favs"></div>
   </section>
 </div>
+<div class="modal-backdrop hidden" id="key-modal" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
+  <div class="modal">
+    <h2 id="key-modal-title">AI Provider API Key</h2>
+    <p>Bring your own API key from any supported provider. Requests go directly from your browser to your chosen provider with caching disabled — kept strictly in memory for this tab session only, never stored or auto-filled, and wiped automatically when you refresh or close the tab.</p>
+    <div class="key-status" id="key-modal-status"></div>
+    <div id="key-panel">
+      <div class="field-group">
+        <label class="field-label" for="key-provider">
+          Provider
+          <a id="key-provider-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini key →</a>
+        </label>
+        <select id="key-provider">
+          <option value="gemini">Google Gemini</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">Custom (OpenAI-compatible)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="key-input">
+          API Key
+          <span id="key-detect-hint"></span>
+        </label>
+        <div class="key-input-row">
+          <input type="text" id="key-input" class="key-mask" name="session-token-input" placeholder="Paste your API key…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other">
+          <button class="btn sm" id="btn-toggle-key" type="button">Show</button>
+        </div>
+      </div>
+      <div class="field-group" id="custom-endpoint-group" style="display:none">
+        <label class="field-label" for="key-endpoint">Endpoint URL</label>
+        <input type="url" id="key-endpoint" placeholder="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" spellcheck="false">
+        <div class="field-hint">Any HTTPS OpenAI-compatible <code>/v1/chat/completions</code> URL that allows browser CORS (e.g. Groq, Mistral, xAI, Together, or local Ollama on <code>http://localhost</code>).</div>
+      </div>
+      <div class="field-group" style="margin-bottom:0">
+        <label class="field-label" for="key-model">
+          Model
+          <span>Type any model ID or load yours</span>
+        </label>
+        <div class="model-row">
+          <input type="text" id="key-model" list="model-suggestions" autocomplete="off" spellcheck="false">
+          <button class="btn sm" id="btn-load-models" type="button" title="Fetch models available to your API key">Load models</button>
+        </div>
+        <datalist id="model-suggestions"></datalist>
+        <div class="model-status" id="model-status"></div>
+      </div>
+      <div class="err" id="key-err"></div>
+      <div class="modal-actions">
+        <button class="btn danger sm hidden" id="btn-clear-key" type="button">Clear key</button>
+        <div class="right">
+          <button class="btn" id="btn-cancel-key" type="button">Cancel</button>
+          <button class="btn primary" id="btn-apply-key" type="button">Use for this session</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
+(() => {
+"use strict";
 /* ---------- Interview definition ---------- */
 const STEPS = [
   { key:"title", kind:"text", required:false,
@@ -184,8 +281,8 @@ const STEPS = [
     help:"Pick one or more. Mixing angles gives you more variety across the 10.",
     options:["Plain & clear","Developer-facing","Investor-facing","Customer-facing","Bold / punchy","Formal","Playful"] },
   { key:"length", kind:"chips", multi:false, required:false,
-    q:"How long should each one-liner be?",
-    help:"Best practice is under 20 words.",
+    q:"How long should each one-line descriptor be?",
+    help:"Each result is a single sentence sized for a technical brief's header or title line (not a full summary). Best practice is under 20 words.",
     options:[
       {v:"short",  label:"Short",  hint:"8–12 words"},
       {v:"standard",label:"Standard",hint:"13–20 words"},
@@ -298,7 +395,7 @@ function renderReview(){
     const v = fmt(s.key);
     return `<dt>${LABELS[s.key]} <a data-go="${i}">edit</a></dt><dd class="${v?"":"empty"}">${v?esc(v):"— skipped —"}</dd>`;
   }).join("");
-  $("#step").innerHTML = `<h2 class="q">Looks good?</h2><p class="help">Check your answers, then generate.</p><div class="review"><dl>${rows}</dl></div>`;
+  $("#step").innerHTML = `<h2 class="q">Looks good?</h2><p class="help">Check your answers, then generate 10 one-line descriptors to beat writer's block — sized for a technical brief's header or title field, not a full summary.</p><div class="review"><dl>${rows}</dl></div>`;
   $("#step").querySelectorAll("[data-go]").forEach(a => a.onclick = () => { stepIdx = +a.dataset.go; renderStep(); });
 }
 
@@ -311,10 +408,384 @@ $("#btn-next").onclick = next;
 $("#btn-back").onclick = () => { captureStep(); if (stepIdx>0) stepIdx--; renderStep(); };
 $("#btn-skip").onclick = () => { const s=STEPS[stepIdx]; if (s.kind!=="chips") answers[s.key]=""; saveDraft(); stepIdx++; renderStep(); };
 
-/* ---------- Generation via Claude (sample capability) ---------- */
-let samplePromise = null;
-function getSample(){ if (!samplePromise) samplePromise = (window.claude && claude.use) ? claude.use("sample") : Promise.resolve(null); return samplePromise; }
+/* ---------- AI Provider & API Key (tab-memory only; never stored) ---------- */
+const PROVIDERS = {
+  gemini: {
+    name: "Google Gemini", short: "Gemini", defaultModel: "gemini-3.5-flash-lite",
+    keyUrl: "https://aistudio.google.com/apikey", keyLinkText: "Get a Gemini key →",
+    placeholder: "AIza…"
+  },
+  openai: {
+    name: "OpenAI", short: "OpenAI", defaultModel: "gpt-4o-mini",
+    keyUrl: "https://platform.openai.com/api-keys", keyLinkText: "Get an OpenAI key →",
+    placeholder: "sk-…"
+  },
+  anthropic: {
+    name: "Anthropic Claude", short: "Claude", defaultModel: "claude-sonnet-4-6",
+    keyUrl: "https://console.anthropic.com/settings/keys", keyLinkText: "Get a Claude key →",
+    placeholder: "sk-ant-…"
+  },
+  openrouter: {
+    name: "OpenRouter", short: "OpenRouter", defaultModel: "openrouter/auto",
+    keyUrl: "https://openrouter.ai/keys", keyLinkText: "Get an OpenRouter key →",
+    placeholder: "sk-or-…"
+  },
+  custom: {
+    name: "Custom provider", short: "Custom", defaultModel: "",
+    keyUrl: "", keyLinkText: "",
+    placeholder: "Paste your provider API key…"
+  }
+};
 
+const GEMINI_RESPONSE_SCHEMA = {
+  type: "ARRAY",
+  items: {
+    type: "OBJECT",
+    properties: {
+      brief: { type: "STRING" },
+      angle: { type: "STRING" }
+    },
+    required: ["brief", "angle"]
+  }
+};
+
+const OPENAI_RESPONSE_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    name: "one_line_briefs",
+    strict: true,
+    schema: {
+      type: "object",
+      properties: {
+        briefs: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              brief: { type: "string" },
+              angle: { type: "string" }
+            },
+            required: ["brief", "angle"],
+            additionalProperties: false
+          }
+        }
+      },
+      required: ["briefs"],
+      additionalProperties: false
+    }
+  }
+};
+
+const SUPPORTS_TEXT_SECURITY = typeof CSS !== "undefined" && CSS.supports && CSS.supports("-webkit-text-security", "disc");
+let sessionAuth = null; // { provider, apiKey, model, endpoint } — strictly in closure memory, never persisted
+let pendingGeneration = null;
+let lastFailedGeneration = null;
+let providerManuallyChosen = false;
+
+// Clean up any legacy stored key so nothing persists across sessions
+try { localStorage.removeItem("olbg-gemini-key-v1"); } catch (e) {}
+try { sessionStorage.removeItem("olbg-gemini-key-v1"); } catch (e) {}
+
+function setKeyInputMasked(masked){
+  const input = $("#key-input");
+  if (!input) return;
+  if (SUPPORTS_TEXT_SECURITY) {
+    input.type = "text";
+    input.classList.toggle("key-mask", masked);
+  } else {
+    input.classList.remove("key-mask");
+    input.type = masked ? "password" : "text";
+  }
+  const btn = $("#btn-toggle-key");
+  if (btn) btn.textContent = masked ? "Show" : "Hide";
+}
+function isKeyInputMasked(){
+  const input = $("#key-input");
+  return SUPPORTS_TEXT_SECURITY ? input.classList.contains("key-mask") : input.type === "password";
+}
+
+function getSessionAuth(){ return sessionAuth; }
+function wipeSessionAuth(){
+  sessionAuth = null;
+  pendingGeneration = null;
+  lastFailedGeneration = null;
+  const input = $("#key-input");
+  if (input) { input.value = ""; setKeyInputMasked(true); }
+  const ep = $("#key-endpoint");
+  if (ep) ep.value = "";
+  const mod = $("#key-model");
+  if (mod) mod.value = "";
+  const dl = $("#model-suggestions");
+  if (dl) dl.innerHTML = "";
+  const ms = $("#model-status");
+  if (ms) ms.textContent = "";
+  const modal = $("#key-modal");
+  if (modal) modal.classList.add("hidden");
+  updateApiKeyUI();
+}
+function updateApiKeyUI(){
+  const auth = getSessionAuth();
+  const btn = $("#btn-api-key");
+  const label = $("#api-key-label");
+  btn.classList.toggle("has-key", Boolean(auth));
+  if (auth) {
+    const p = PROVIDERS[auth.provider] || PROVIDERS.custom;
+    label.textContent = `API Key · ${p.short}`;
+    btn.title = `${p.name} (${auth.model}) active for this tab only — clears on refresh`;
+  } else {
+    label.textContent = "API Key";
+    btn.title = "Enter your AI provider API key for this tab session";
+  }
+}
+
+function syncProviderFields(providerId, keepModel = false){
+  const p = PROVIDERS[providerId] || PROVIDERS.gemini;
+  const link = $("#key-provider-link");
+  if (p.keyUrl) {
+    link.href = p.keyUrl;
+    link.textContent = p.keyLinkText;
+    link.classList.remove("hidden");
+  } else {
+    link.classList.add("hidden");
+  }
+  const hasSameProvider = sessionAuth && sessionAuth.provider === providerId;
+  $("#key-input").placeholder = hasSameProvider ? "Leave blank to keep current key, or paste a new one…" : p.placeholder;
+  $("#custom-endpoint-group").style.display = providerId === "custom" ? "block" : "none";
+  if (!keepModel) {
+    $("#key-model").value = (hasSameProvider && sessionAuth.model) ? sessionAuth.model : p.defaultModel;
+  }
+  $("#key-model").placeholder = providerId === "custom" ? "e.g. llama-3.3-70b-versatile" : p.defaultModel;
+  $("#model-suggestions").innerHTML = "";
+  $("#model-status").textContent = "";
+}
+
+function detectProviderFromKey(val){
+  const k = val.trim();
+  if (/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) return { provider: "gemini" };
+  if (k.startsWith("sk-ant-")) return { provider: "anthropic" };
+  if (k.startsWith("sk-or-")) return { provider: "openrouter" };
+  if (k.startsWith("gsk_")) return { provider: "custom", endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", label: "Groq" };
+  if (k.startsWith("xai-")) return { provider: "custom", endpoint: "https://api.x.ai/v1/chat/completions", model: "grok-3-mini", label: "xAI" };
+  if (k.startsWith("sk-")) return { provider: "openai" };
+  return null;
+}
+
+function normalizeCustomEndpoint(raw){
+  const u = raw.trim().replace(/\/+$/, "");
+  if (!u) return "";
+  if (/\/chat\/completions$/i.test(u)) return u;
+  if (/\/v1$/i.test(u)) return u + "/chat/completions";
+  return u;
+}
+
+function isSafeEndpointUrl(endpoint){
+  return /^https:\/\//i.test(endpoint) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(endpoint);
+}
+
+function openApiKeyModal(pending = null){
+  pendingGeneration = pending;
+  providerManuallyChosen = false;
+  const auth = getSessionAuth();
+  const providerId = auth ? auth.provider : "gemini";
+  const input = $("#key-input");
+  const status = $("#key-modal-status");
+  $("#key-provider").value = providerId;
+  $("#key-endpoint").value = (auth && auth.endpoint) ? auth.endpoint : "";
+  syncProviderFields(providerId, false);
+  setKeyInputMasked(true);
+  input.value = "";
+  $("#key-detect-hint").textContent = "";
+  $("#key-err").textContent = "";
+  status.classList.toggle("saved", Boolean(auth));
+  if (auth) {
+    const p = PROVIDERS[auth.provider] || PROVIDERS.custom;
+    status.textContent = `● ${p.name} (${auth.model}) active for this tab only — clears on refresh`;
+  } else {
+    status.textContent = "○ No API key entered for this tab yet";
+  }
+  $("#btn-clear-key").classList.toggle("hidden", !auth);
+  $("#key-modal").classList.remove("hidden");
+  setTimeout(() => input.focus(), 0);
+}
+function closeApiKeyModal(){
+  $("#key-input").value = "";
+  setKeyInputMasked(true);
+  $("#key-detect-hint").textContent = "";
+  $("#key-err").textContent = "";
+  $("#key-modal").classList.add("hidden");
+  pendingGeneration = null;
+}
+
+// Clear in-memory key on refresh, navigation, tab close, or bfcache restore
+window.addEventListener("pagehide", wipeSessionAuth);
+window.addEventListener("beforeunload", wipeSessionAuth);
+window.addEventListener("pageshow", e => {
+  if (e.persisted) wipeSessionAuth();
+  else { const i = $("#key-input"); if (i) i.value = ""; }
+});
+
+$("#btn-api-key").onclick = () => {
+  const resumeIfWaiting = !$("#view-results").classList.contains("hidden") && lastFailedGeneration ? lastFailedGeneration : null;
+  openApiKeyModal(resumeIfWaiting);
+};
+$("#btn-cancel-key").onclick = closeApiKeyModal;
+$("#key-modal").addEventListener("click", e => { if (e.target === $("#key-modal")) closeApiKeyModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#key-modal").classList.contains("hidden")) closeApiKeyModal(); });
+
+$("#key-provider").addEventListener("change", e => {
+  providerManuallyChosen = true;
+  $("#key-detect-hint").textContent = "";
+  syncProviderFields(e.target.value, false);
+});
+
+$("#key-input").addEventListener("input", e => {
+  if (providerManuallyChosen) return;
+  const hit = detectProviderFromKey(e.target.value);
+  if (!hit) return;
+  if (hit.provider !== $("#key-provider").value || (hit.endpoint && $("#key-endpoint").value !== hit.endpoint)) {
+    $("#key-provider").value = hit.provider;
+    syncProviderFields(hit.provider, false);
+    if (hit.endpoint) $("#key-endpoint").value = hit.endpoint;
+    if (hit.model) $("#key-model").value = hit.model;
+    $("#key-detect-hint").textContent = `Detected ${hit.label || PROVIDERS[hit.provider].short}`;
+  }
+});
+
+$("#btn-toggle-key").onclick = () => {
+  setKeyInputMasked(!isKeyInputMasked());
+  $("#key-input").focus();
+};
+$("#btn-clear-key").onclick = () => {
+  wipeSessionAuth();
+  toast("Session API key cleared");
+};
+
+async function loadAvailableModels(){
+  const provider = $("#key-provider").value;
+  const enteredKey = $("#key-input").value.trim();
+  const apiKey = enteredKey || (sessionAuth && sessionAuth.provider === provider ? sessionAuth.apiKey : "");
+  const endpoint = provider === "custom" ? normalizeCustomEndpoint($("#key-endpoint").value) : "";
+  const statusEl = $("#model-status");
+  const btn = $("#btn-load-models");
+  $("#key-err").textContent = "";
+
+  if (!apiKey) {
+    $("#key-err").textContent = "Paste your API key first so we can load the models available to it.";
+    return;
+  }
+  if (provider === "custom" && (!endpoint || !isSafeEndpointUrl(endpoint))) {
+    $("#key-err").textContent = "Enter a valid https:// (or http://localhost) Endpoint URL first.";
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.textContent = "Loading models from provider…";
+  try {
+    let url = "", headers = {};
+    if (provider === "gemini") {
+      url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100";
+      headers = { "x-goog-api-key": apiKey };
+    } else if (provider === "openai") {
+      url = "https://api.openai.com/v1/models";
+      headers = { "Authorization": `Bearer ${apiKey}` };
+    } else if (provider === "anthropic") {
+      url = "https://api.anthropic.com/v1/models";
+      headers = {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      };
+    } else if (provider === "openrouter") {
+      url = "https://openrouter.ai/api/v1/models";
+      headers = { "Authorization": `Bearer ${apiKey}` };
+    } else {
+      url = endpoint.replace(/\/chat\/completions\/?$/i, "/models");
+      headers = { "Authorization": `Bearer ${apiKey}` };
+    }
+
+    const res = await fetch(url, { method: "GET", headers, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      const errInfo = classifyHttpError(res, data, { provider, model: $("#key-model").value.trim() });
+      throw new Error(errInfo.detail || errInfo.message);
+    }
+
+    let ids = [];
+    if (provider === "gemini" && data && Array.isArray(data.models)) {
+      ids = data.models
+        .filter(m => m && m.name && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => String(m.name).replace(/^models\//, ""));
+    } else if (data && Array.isArray(data.data)) {
+      ids = data.data.map(m => m && m.id).filter(Boolean).map(String);
+    }
+    ids = [...new Set(ids)].sort();
+
+    if (!ids.length) {
+      statusEl.textContent = "No models returned — you can still type any model ID manually.";
+      return;
+    }
+
+    $("#model-suggestions").innerHTML = ids.map(id => `<option value="${esc(id)}"></option>`).join("");
+    const cur = $("#key-model").value.trim();
+    if (!cur || !ids.includes(cur)) {
+      const preferred = ids.find(id => /flash|sonnet|mini|grok|llama/i.test(id)) || ids[0];
+      $("#key-model").value = preferred;
+    }
+    statusEl.textContent = `Loaded ${ids.length} model${ids.length===1?"":"s"} — click the Model box to pick one or type any ID.`;
+  } catch (err) {
+    statusEl.textContent = `Couldn't load models (${err && err.message ? err.message : "network/CORS error"}). You can still type a model ID manually.`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+$("#btn-load-models").onclick = loadAvailableModels;
+
+function applySessionKey(){
+  $("#key-err").textContent = "";
+  const provider = $("#key-provider").value;
+  const p = PROVIDERS[provider] || PROVIDERS.custom;
+  const enteredKey = $("#key-input").value.trim();
+  const apiKey = enteredKey || (sessionAuth && sessionAuth.provider === provider ? sessionAuth.apiKey : "");
+  const model = ($("#key-model").value.trim() || p.defaultModel).trim();
+  const endpoint = provider === "custom" ? normalizeCustomEndpoint($("#key-endpoint").value) : "";
+
+  if (!apiKey) {
+    $("#key-err").textContent = "Please paste your API key, or use Clear key to remove it.";
+    return;
+  }
+  if (provider === "custom") {
+    if (!endpoint) {
+      $("#key-err").textContent = "Please enter an OpenAI-compatible endpoint URL.";
+      return;
+    }
+    if (!isSafeEndpointUrl(endpoint)) {
+      $("#key-err").textContent = "Endpoint URL must use https:// (or http://localhost for local models).";
+      return;
+    }
+    if (!model) {
+      $("#key-err").textContent = "Please enter a model name for your custom endpoint.";
+      return;
+    }
+  }
+
+  const resume = pendingGeneration;
+  sessionAuth = { provider, apiKey, model, endpoint };
+  lastFailedGeneration = null;
+  updateApiKeyUI();
+  closeApiKeyModal();
+  toast(`${p.short} (${model}) active for this tab session`);
+  if (resume) generate(resume.mode, resume.extra);
+}
+
+$("#btn-apply-key").onclick = applySessionKey;
+["#key-input", "#key-model", "#key-endpoint"].forEach(sel => {
+  $(sel).addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); applySessionKey(); }
+  });
+});
+
+/* ---------- Generation via User-Selected AI Provider ---------- */
 function projectSummary(){
   return STEPS.map(s => { const v = fmt(s.key); return v ? `- ${LABELS[s.key]}: ${v}` : null; }).filter(Boolean).join("\n");
 }
@@ -322,22 +793,26 @@ function projectSummary(){
 function buildPrompt(mode, extra){
   const len = LENGTH_RULES[answers.length] || LENGTH_RULES.standard;
   const avoid = history.slice(-60).map(b => `- ${b}`).join("\n");
-  let task = "Write 10 distinct one-line software project briefs for the project below.";
-  if (mode==="more") task = `Write 10 new one-line briefs that are variations on this favorite, keeping what makes it work but exploring different wording, emphasis and angles:\n"${extra}"`;
-  if (mode==="refine") task = `Write 10 new one-line briefs for the project below, applying this direction from the project creator: "${extra}"`;
-  return `You are an expert product strategist who writes one-line software pitch briefs.
+  let task = "Write 10 distinct one-line descriptors for the header or title line of a technical brief for the project below.";
+  if (mode==="more") task = `Write 10 new single-sentence header/title descriptors that are variations on this favorite, keeping what makes it work while exploring different wording, emphasis and angles:\n"${extra}"`;
+  if (mode==="refine") task = `Write 10 new single-sentence header/title descriptors for the project below, applying this direction from the project creator: "${extra}"`;
+  return `You are an expert technical product strategist who helps creators break through writer's block by crafting crisp one-line descriptors for technical briefs.
 
-STANDARD: A one-line brief is a single clear sentence that answers (1) what problem is being solved, (2) who it is for, and (3) what the core solution does for them. It is the hook for a fuller one-page brief, not a spec.
+BOUNDARY & STANDARD
+- You ONLY generate single-sentence, one-line descriptors meant to fill a technical brief's header, subtitle, or title field.
+- NEVER generate multi-sentence summaries, fuller descriptions, paragraphs, bullet lists, or specifications, and NEVER write language suggesting a longer summary or full brief is included.
+- Each single sentence must clearly convey (1) what problem is being solved, (2) who it is for, and (3) what the core solution does for them.
 
 RULES
-- Every brief must make the user, the problem and the solution clear.
-- Plain language; no technical jargon unless the audience is developers. Say what it does for the user, not how it's built.
+- Strictly one sentence per item — concise enough to sit cleanly in a header or title field.
+- Every descriptor must make the user, the problem, and the solution clear.
+- Plain language; no unnecessary technical jargon unless the audience is developers. Focus on what it does for the user, not implementation details.
 - Length: ${len.text}. Count words carefully.
 - Use the platform where it adds clarity (e.g. "A mobile app…", "A web portal…").
-- Weave in a constraint, feature or success metric only when it sharpens the hook (e.g. "in under a minute").
+- Weave in a constraint, feature, or success metric only when it sharpens the one-line hook (e.g. "in under a minute").
 - Tone / angle: ${fmt("tone") || "plain & clear"}. If several are given, spread them across the 10.
-- The 10 must be genuinely different from each other: vary the opening, the benefit emphasized, and the framing. No near-duplicates.
-- Do NOT repeat or lightly reword any of these earlier briefs:
+- Give the user strong variety to cure writer's block: the 10 must be genuinely different in opening, emphasized benefit, and framing. No near-duplicates.
+- Do NOT repeat or lightly reword any of these earlier descriptors:
 ${avoid || "- (none yet)"}
 
 PROJECT
@@ -346,33 +821,201 @@ ${projectSummary()}
 TASK
 ${task}
 
-Return ONLY JSON: an array of exactly 10 objects, each {"brief": string, "angle": string} where "angle" is a 1–3 word label for its emphasis (e.g. "Speed", "Investor", "Compliance").`;
+Return ONLY valid JSON: an array of exactly 10 objects, each {"brief": string, "angle": string} where "brief" is a single-sentence header/title descriptor and "angle" is a 1–3 word label for its emphasis (e.g. "Speed", "Investor", "Compliance").`;
+}
+
+function extractBriefArray(rawText, providerName){
+  const cleaned = String(rawText || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  const candidates = [cleaned];
+  const arrStart = cleaned.indexOf("["), arrEnd = cleaned.lastIndexOf("]");
+  if (arrStart !== -1 && arrEnd > arrStart) candidates.push(cleaned.slice(arrStart, arrEnd + 1));
+  const objStart = cleaned.indexOf("{"), objEnd = cleaned.lastIndexOf("}");
+  if (objStart !== -1 && objEnd > objStart) candidates.push(cleaned.slice(objStart, objEnd + 1));
+
+  for (const snippet of candidates) {
+    try {
+      let parsed = JSON.parse(snippet);
+      if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.briefs)) parsed = parsed.briefs;
+      if (Array.isArray(parsed)) return parsed;
+    } catch (e) {}
+  }
+  throw { kind: "parse", message: `Couldn't read the JSON response from ${providerName}. Please try again.` };
+}
+
+function classifyHttpError(res, data, auth){
+  const pName = (PROVIDERS[auth.provider] || PROVIDERS.custom).name;
+  const apiMsg = (data && data.error && (data.error.message || (typeof data.error === "string" ? data.error : "")))
+    || (data && data.message) || "";
+  const apiStatus = (data && data.error && (data.error.status || data.error.type || data.error.code)) || "";
+  const lower = (String(apiMsg) + " " + String(apiStatus)).toLowerCase();
+
+  if (res.status === 401 || res.status === 403 || lower.includes("api key") || lower.includes("api_key") || lower.includes("invalid_api_key") || lower.includes("authentication_error") || lower.includes("permission_denied")) {
+    return { kind: "auth", message: `Your ${pName} API key was rejected. Double-check the provider and key, then try again.`, detail: String(apiMsg) || `HTTP ${res.status}` };
+  }
+  if (res.status === 404 || lower.includes("model_not_found") || lower.includes("not_found_error") || lower.includes("no longer available") || (lower.includes("model") && (lower.includes("not found") || lower.includes("deprecated") || lower.includes("retired") || lower.includes("does not exist")))) {
+    return { kind: "auth", message: `The model "${auth.model}" wasn't found or isn't enabled for your ${pName} key. Open API Key settings and click "Load models" to pick an active model.`, detail: String(apiMsg) || `HTTP ${res.status}` };
+  }
+  if (res.status === 429 || lower.includes("resource_exhausted") || lower.includes("rate_limit") || lower.includes("quota") || lower.includes("insufficient_quota")) {
+    return { kind: "rate_limit", message: `You've hit the ${pName} rate limit or quota. Give it a minute or check your billing, then try again.`, detail: String(apiMsg) || `HTTP ${res.status}` };
+  }
+  if (res.status >= 500) {
+    return { kind: "server", message: `${pName} is temporarily unavailable. Please try again in a moment.`, detail: String(apiMsg) || `HTTP ${res.status}` };
+  }
+  return { kind: "api", message: `${pName} returned an error while generating briefs.`, detail: String(apiMsg) || `HTTP ${res.status}` };
+}
+
+async function fetchJson(url, options, auth){
+  const pName = (PROVIDERS[auth.provider] || PROVIDERS.custom).name;
+  let res;
+  try {
+    res = await fetch(url, {
+      ...options,
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer"
+    });
+  } catch (err) {
+    const corsHint = auth.provider === "custom"
+      ? " Check your internet connection and confirm the custom endpoint allows browser CORS requests."
+      : " Check your internet connection (or browser/extension blockers) and try again.";
+    throw { kind: "network", message: `Couldn't reach ${pName}.${corsHint}`, detail: err && err.message ? String(err.message) : "" };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { res, data };
+}
+
+async function callProvider(prompt, auth){
+  const pName = (PROVIDERS[auth.provider] || PROVIDERS.custom).name;
+
+  if (auth.provider === "gemini") {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(auth.model)}:generateContent`;
+    const headers = { "Content-Type": "application/json", "x-goog-api-key": auth.apiKey };
+    const structuredBody = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_RESPONSE_SCHEMA }
+    };
+    let { res, data } = await fetchJson(url, { method: "POST", headers, body: JSON.stringify(structuredBody) }, auth);
+    // Fallback if a specific Gemini model rejects responseSchema / responseMimeType
+    if (!res.ok && res.status === 400 && data && data.error && /schema|mime|json/i.test(String(data.error.message || ""))) {
+      ({ res, data } = await fetchJson(url, { method: "POST", headers, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) }, auth));
+    }
+    if (!res.ok) throw classifyHttpError(res, data, auth);
+    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)
+      ? data.candidates[0].content.parts : [];
+    const rawText = parts.filter(p => typeof p.text === "string" && !p.thought).map(p => p.text).join("").trim();
+    if (!rawText) {
+      const blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
+      throw { kind: "empty", message: blockReason ? `Gemini blocked this request (${blockReason}). Try rewording your answers.` : "Gemini returned an empty response. Please try again." };
+    }
+    return extractBriefArray(rawText, pName);
+  }
+
+  if (auth.provider === "anthropic") {
+    const { res, data } = await fetchJson("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": auth.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: auth.model,
+        max_tokens: 2048,
+        messages: [{ role: "user", content: prompt }]
+      })
+    }, auth);
+    if (!res.ok) throw classifyHttpError(res, data, auth);
+    const blocks = data && Array.isArray(data.content) ? data.content : [];
+    const rawText = blocks.filter(b => b && b.type === "text" && typeof b.text === "string").map(b => b.text).join("").trim();
+    if (!rawText) throw { kind: "empty", message: "Anthropic Claude returned an empty response. Please try again." };
+    return extractBriefArray(rawText, pName);
+  }
+
+  // OpenAI, OpenRouter, or Custom OpenAI-compatible
+  const url = auth.provider === "openai"
+    ? "https://api.openai.com/v1/chat/completions"
+    : auth.provider === "openrouter"
+      ? "https://openrouter.ai/api/v1/chat/completions"
+      : auth.endpoint;
+
+  const headers = {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${auth.apiKey}`
+  };
+  if (auth.provider === "openrouter") {
+    headers["X-Title"] = "One-Line Brief Generator";
+  }
+
+  const basePayload = {
+    model: auth.model,
+    messages: [
+      { role: "system", content: "You return only valid JSON matching the user's requested schema." },
+      { role: "user", content: prompt }
+    ]
+  };
+  const payload = auth.provider === "openai"
+    ? { ...basePayload, response_format: OPENAI_RESPONSE_FORMAT }
+    : basePayload;
+
+  let { res, data } = await fetchJson(url, { method: "POST", headers, body: JSON.stringify(payload) }, auth);
+
+  // Fallback if an OpenAI/compatible model doesn't support json_schema or system role
+  if (!res.ok && res.status === 400 && data && data.error && /response_format|json_schema|system/i.test(String(data.error.message || ""))) {
+    const simplePayload = { model: auth.model, messages: [{ role: "user", content: prompt }] };
+    ({ res, data } = await fetchJson(url, { method: "POST", headers, body: JSON.stringify(simplePayload) }, auth));
+  }
+
+  if (!res.ok) throw classifyHttpError(res, data, auth);
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  const rawText = Array.isArray(content)
+    ? content.filter(p => p && typeof p.text === "string").map(p => p.text).join("").trim()
+    : String(content || "").trim();
+  if (!rawText) throw { kind: "empty", message: `${pName} returned an empty response. Please try again.` };
+  return extractBriefArray(rawText, pName);
 }
 
 async function generate(mode="fresh", extra=""){
   if (busy) return;
   showView("results");
-  const sample = await getSample();
-  if (!sample) {
-    $("#results").innerHTML = `<div class="card status">Generating needs Claude, which isn't available in this view. Open this page on claude.ai while signed in.</div>`;
+  const auth = getSessionAuth();
+  if (!auth) {
+    lastFailedGeneration = { mode, extra };
+    $("#results").innerHTML = `<div class="card status">
+      <p class="status-title">Enter an AI provider API key to generate briefs</p>
+      <p class="status-sub">Supports Gemini, OpenAI, Claude, OpenRouter, or any OpenAI-compatible endpoint. Kept in memory for this tab session only — never stored, cached, or auto-filled, and wiped automatically on refresh.</p>
+      <div class="status-actions">
+        <button class="btn primary" id="prompt-add-key" type="button">Enter API Key</button>
+      </div>
+    </div>`;
+    $("#prompt-add-key").onclick = () => openApiKeyModal({ mode, extra });
     return;
   }
   busy = true; setBusyUI(true);
   const label = mode==="more" ? "Riffing on your favorite…" : mode==="refine" ? "Refining…" : "Writing 10 briefs…";
   $("#results").innerHTML = `<div class="card status"><div class="spinner"></div>${label}</div>`;
   try {
-    let out = await sample.json(buildPrompt(mode, extra), { modelTier:"default", cache:false });
-    if (out && !Array.isArray(out) && Array.isArray(out.briefs)) out = out.briefs;
-    if (!Array.isArray(out)) throw {message:"Unexpected response format."};
-    current = out.filter(o => o && o.brief).slice(0,10).map(o => ({brief:String(o.brief).trim(), angle:String(o.angle||"").trim()}));
-    history.push(...current.map(c=>c.brief));
+    const out = await callProvider(buildPrompt(mode, extra), auth);
+    const items = out.filter(o => o && o.brief).slice(0, 10).map(o => ({ brief: String(o.brief).trim(), angle: String(o.angle || "").trim() }));
+    if (!items.length) throw { kind: "empty", message: "No briefs were returned. Please try again." };
+    lastFailedGeneration = null;
+    current = items;
+    history.push(...current.map(c => c.brief));
     renderResults();
   } catch (e) {
-    let msg = "Something went wrong generating briefs. Try again.";
-    if (e && e.code==="not_granted") msg = "Claude access wasn't granted for this page, so it can't generate briefs.";
-    else if (e && e.code==="rate_limited") msg = "You've hit a rate limit. Give it a minute, then try again.";
-    $("#results").innerHTML = `<div class="card status">${esc(msg)}<div style="margin-top:12px"><button class="btn primary" id="retry">Try again</button></div></div>`;
+    lastFailedGeneration = { mode, extra };
+    const msg = (e && e.message) ? e.message : "Something went wrong generating briefs. Try again.";
+    const detail = (e && e.detail) ? `<p class="status-sub" style="margin-top:6px;font-size:12px">${esc(e.detail)}</p>` : "";
+    $("#results").innerHTML = `<div class="card status">
+      <p class="status-title">${esc(msg)}</p>${detail}
+      <div class="status-actions">
+        <button class="btn" id="err-update-key" type="button">Change Key / Model</button>
+        <button class="btn primary" id="retry" type="button">Try again</button>
+      </div>
+    </div>`;
     $("#retry").onclick = () => generate(mode, extra);
+    $("#err-update-key").onclick = () => openApiKeyModal({ mode, extra });
   } finally { busy = false; setBusyUI(false); }
 }
 function setBusyUI(on){ ["#btn-regen","#btn-copy-all","#btn-edit"].forEach(s=>$(s).disabled=on); $("#refine-form button").disabled=on; }
@@ -399,7 +1042,7 @@ function renderResults(){
         <button class="icon" data-copy="${i}" title="Copy">⧉</button>
         <button class="icon" data-more="${i}" title="10 more like this">↻</button>
       </div>
-    </div>`).join("") + `</div><p class="note">★ save · ⧉ copy · ↻ ten more like this one</p>`;
+    </div>`).join("") + `</div><p class="note">One-line descriptors for technical brief headers &amp; titles · ★ save · ⧉ copy · ↻ ten more like this one</p>`;
   $("#results").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(current[+b.dataset.copy].brief));
   $("#results").querySelectorAll("[data-fav]").forEach(b => b.onclick = () => toggleFav(current[+b.dataset.fav]));
   $("#results").querySelectorAll("[data-more]").forEach(b => b.onclick = () => generate("more", current[+b.dataset.more].brief));
@@ -407,53 +1050,40 @@ function renderResults(){
 
 $("#btn-regen").onclick = () => generate("fresh");
 $("#btn-edit").onclick = () => { showView("interview"); stepIdx = STEPS.length; renderStep(); };
-$("#btn-copy-all").onclick = () => copy(current.map((c,i)=>`${i+1}. ${c.brief}`).join("\n"));
+$("#btn-copy-all").onclick = () => { if (!current.length) return toast("No briefs to copy yet"); copy(current.map((c,i)=>`${i+1}. ${c.brief}`).join("\n")); };
 $("#refine-form").addEventListener("submit", e => { e.preventDefault(); const v=$("#refine-input").value.trim(); if (!v) return; generate("refine", v); });
 
-/* ---------- Favorites (db per-user, localStorage fallback) ---------- */
+/* ---------- Favorites (browser localStorage) ---------- */
 const FAV_LS = "olbg-favs-v1";
-let favStore = null; // {kind:"db", col} | {kind:"local"}
 
-async function initFavorites(){
-  favorites = (()=>{ try{ return JSON.parse(localStorage.getItem(FAV_LS))||[]; }catch(e){ return []; } })();
-  favStore = {kind:"local"};
-  renderFavs();
-  try {
-    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
-    const uid = user ? await user.id() : null;
-    if (!db || !uid) return renderFavs();
-    const col = db.collection("data/users/" + uid);
-    favStore = {kind:"db", col};
-    const timer = setTimeout(()=>{ $("#fav-store-note").textContent = "Couldn't reach saved favorites yet — showing this browser's copy."; }, 10000);
-    col.where("kind","==","fav").onSnapshot(snap => {
-      if (!snap.metadata.fromCache) clearTimeout(timer);
-      favorites = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-      renderFavs(); if (current.length) renderResults();
-    }, () => { clearTimeout(timer); favStore = {kind:"local"}; renderFavs(); });
-  } catch(e) { renderFavs(); }
-}
-function saveLocalFavs(){ try{ localStorage.setItem(FAV_LS, JSON.stringify(favorites)); }catch(e){} }
-
-async function toggleFav(item){
-  const existing = favorites.find(f => f.brief === item.brief);
-  if (favStore.kind === "db") {
+function initFavorites(){
+  favorites = (() => {
     try {
-      if (existing) await favStore.col.doc(existing.id).delete();
-      else await favStore.col.add({kind:"fav", brief:item.brief, angle:item.angle||"", project:answers.title||"Untitled project", createdAt:Date.now()});
-      toast(existing ? "Removed from favorites" : "Saved to favorites");
-    } catch(e) { toast(e && e.code==="quota_exceeded" ? "Favorites are full — remove some first" : "Couldn't save — try again"); }
-  } else {
-    if (existing) favorites = favorites.filter(f => f !== existing);
-    else favorites.unshift({id:"l"+Date.now(), brief:item.brief, angle:item.angle||"", project:answers.title||"Untitled project", createdAt:Date.now()});
-    saveLocalFavs(); renderFavs(); if (current.length) renderResults();
-    toast(existing ? "Removed from favorites" : "Saved to favorites");
-  }
+      const parsed = JSON.parse(localStorage.getItem(FAV_LS));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  })();
+  renderFavs();
+}
+function saveLocalFavs(){
+  try { localStorage.setItem(FAV_LS, JSON.stringify(favorites)); }
+  catch (e) { toast("Couldn't save favorites — browser storage may be full"); }
+}
+
+function toggleFav(item){
+  if (!item) return;
+  const existing = favorites.find(f => f.brief === item.brief);
+  if (existing) favorites = favorites.filter(f => f !== existing);
+  else favorites.unshift({id:"l"+Date.now(), brief:item.brief, angle:item.angle||"", project:answers.title||"Untitled project", createdAt:Date.now()});
+  saveLocalFavs(); renderFavs(); if (current.length) renderResults();
+  toast(existing ? "Removed from favorites" : "Saved to favorites");
 }
 
 function renderFavs(){
   $("#fav-count").textContent = favorites.length ? `(${favorites.length})` : "";
-  if (!$("#fav-store-note").textContent.startsWith("Couldn't"))
-    $("#fav-store-note").textContent = favStore && favStore.kind==="db" ? "Saved to your account — private to you." : "Saved in this browser.";
+  $("#fav-store-note").textContent = "Saved in this browser.";
   if (!favorites.length) { $("#favs").innerHTML = `<div class="card status">No favorites yet. Tap ☆ on any brief to save it here.</div>`; return; }
   const groups = {};
   favorites.forEach(f => (groups[f.project||"Untitled project"] ||= []).push(f));
@@ -467,10 +1097,10 @@ function renderFavs(){
           <button class="icon on" data-funfav="${esc(f.id)}" title="Remove">★</button>
         </div>
       </div>`).join("")}</div></div>`).join("");
-  $("#favs").querySelectorAll("[data-fcopy]").forEach(b => b.onclick = () => copy(favorites.find(f=>f.id===b.dataset.fcopy).brief));
-  $("#favs").querySelectorAll("[data-funfav]").forEach(b => b.onclick = () => toggleFav(favorites.find(f=>f.id===b.dataset.funfav)));
+  $("#favs").querySelectorAll("[data-fcopy]").forEach(b => b.onclick = () => { const f = favorites.find(x=>x.id===b.dataset.fcopy); if (f) copy(f.brief); });
+  $("#favs").querySelectorAll("[data-funfav]").forEach(b => b.onclick = () => { const f = favorites.find(x=>x.id===b.dataset.funfav); if (f) toggleFav(f); });
 }
-$("#btn-copy-favs").onclick = () => copy(favorites.map(f=>`${f.brief}  [${f.project}]`).join("\n"));
+$("#btn-copy-favs").onclick = () => { if (!favorites.length) return toast("No favorites to copy yet"); copy(favorites.map(f=>`${f.brief}  [${f.project}]`).join("\n")); };
 
 /* ---------- Views ---------- */
 let lastWork = "interview";
@@ -486,8 +1116,11 @@ $("#tab-make").onclick = () => showView(lastWork);
 $("#tab-favs").onclick = () => showView("favs");
 
 /* ---------- Start ---------- */
+setKeyInputMasked(true);
+updateApiKeyUI();
 renderStep();
 initFavorites();
+})();
 </script>
 </body>
 </html>
